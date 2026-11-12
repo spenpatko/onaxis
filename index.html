@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONAXIS - Digitalisasi Dalam Satu Akses</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0B0F17',
+                            card: '#151C2C',
+                            border: '#2A3447',
+                            primary: '#06B6D4',
+                            secondary: '#6366F1',
+                            accent: '#3B82F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0F17;
+            color: #F8FAFC;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            transition: background-image 0.5s ease-in-out, background-color 0.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .glass-card {
+            background: rgba(21, 28, 44, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-nav {
+            background: rgba(11, 15, 23, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #C084FC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-glow {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            opacity: 0.35;
+        }
+        /* Blogger Fullpage Reset */
+        #header-wrapper, #sidebar-wrapper, .post-footer, .comments, #blog-pager, .post-title {
+            display: none !important;
+        }
+        .main-inner, .content-outer, .content-inner {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+        }
+    </style>
+</head>
+<body id="mainBody" class="min-h-screen flex flex-col justify-between relative selection:bg-cyan-500 selection:text-white">
+
+    <!-- Ambient Glow Effects -->
+    <div id="ambientGlows">
+        <div class="bg-glow top-0 left-1/4 bg-cyan-500"></div>
+        <div class="bg-glow top-1/3 right-10 bg-indigo-600"></div>
+        <div class="bg-glow bottom-10 left-10 bg-blue-600"></div>
+    </div>
+
+    <!-- Hidden Thumbnail Blogger -->
+    <div style="display:none;">
+        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop" alt="ONAXIS Thumbnail" />
+    </div>
+
+    <!-- Navbar -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('hero')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-2xl font-extrabold tracking-wider text-white">ONAXIS</span>
+                    <span class="text-l block text-cyan-400 font-medium tracking-widest -mt-1">SPENPATKO</span>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center space-x-1 glass-card px-4 py-2 rounded-full">
+                <button onclick="switchTab('hero')" id="nav-hero" class="px-4 py-2 rounded-full text-sm font-semibold transition text-cyan-400 bg-white/5">Beranda</button>
+                <button onclick="switchTab('apps')" id="nav-apps" class="px-4 py-2 rounded-full text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/5">Ekosistem Aplikasi</button>
+                <button onclick="switchTab('features')" id="nav-features" class="px-4 py-2 rounded-full text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/5">Keunggulan</button>
+                <button onclick="switchTab('guide')" id="nav-guide" class="px-4 py-2 rounded-full text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/5">Panduan</button>
+            </nav>
+
+            <!-- Actions Right -->
+            <div class="flex items-center space-x-3">
+                <div id="userInfo" class="hidden flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs" id="userBadge">U</div>
+                    <div class="flex flex-col">
+                        <span id="userNameDisplay" class="text-xs font-semibold text-slate-200">User</span>
+                        <span id="userRoleDisplay" class="text-[9px] text-cyan-400 -mt-1 font-mono">Role</span>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-red-400 ml-2" title="Keluar">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <button id="loginBtnNav" onclick="openLoginModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-lg shadow-cyan-500/25 transition duration-300 flex items-center space-x-2">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                    <span>Login Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1">
+        
+        <!-- SECTION: HERO -->
+        <section id="section-hero" class="py-10 md:py-16 flex flex-col items-center text-center">
+            <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full glass-card border border-cyan-500/30 text-cyan-400 text-xs font-semibold mb-6 animate-pulse">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Digitalisasi Dalam Satu Akses Terintegrasi</span>
+            </div>
+            
+            <h1 class="text-4xl sm:text-7xl md:text-7xl font-extrabold tracking-tight max-w-3xl leading-tight mb-6">
+                UPTD SMP NEGERI 4 SATU ATAP KONANG<br>
+                <span class="text-gradient">Berakar Di Desa, Berpikir Mendunia</span>
+            </h1>
+            
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl mb-8 leading-relaxed">
+                ONAXIS menghubungkan berbagai aplikasi dalam satu dashboard yang cepat, aman, dan mudah diakses dari mana saja.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-10">
+                <button onclick="switchTab('apps')" class="w-full sm:w-auto px-8 py-4 rounded-xl text-base font-bold bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow-xl shadow-cyan-500/20 transition duration-300 flex items-center justify-center space-x-3">
+                    <i data-lucide="grid" class="w-5 h-5"></i>
+                    <span>Buka Ekosistem Aplikasi</span>
+                </button>
+                <button onclick="toggleBgModal()" class="w-full sm:w-auto px-6 py-4 rounded-xl text-base font-semibold glass-card hover:bg-white/10 text-slate-200 border border-slate-700 transition duration-300 flex items-center justify-center space-x-2">
+                    <i data-lucide="palette" class="w-5 h-5 text-cyan-400"></i>
+                    <span>Ubah Background Beranda</span>
+                </button>
+            </div>
+
+            <!-- Status Indicator Card -->
+            <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl">
+                <div class="glass-card p-5 rounded-2xl text-center border-t-2 border-t-cyan-500">
+                    <h3 class="text-2xl font-bold text-white mb-1" id="statAppsCount">6+</h3>
+                    <p class="text-xs text-slate-300 font-medium">Aplikasi Terintegrasi</p>
+                </div>
+                <div class="glass-card p-5 rounded-2xl text-center border-t-2 border-t-indigo-500">
+                    <h3 class="text-2xl font-bold text-white mb-1">100%</h3>
+                    <p class="text-xs text-slate-300 font-medium">Akses Tab Baru</p>
+                </div>
+                <div class="glass-card p-5 rounded-2xl text-center border-t-2 border-t-blue-500">
+                    <h3 class="text-2xl font-bold text-white mb-1">Realtime</h3>
+                    <p class="text-xs text-slate-300 font-medium">Sinkronisasi Data</p>
+                </div>
+                <div class="glass-card p-5 rounded-2xl text-center border-t-2 border-t-emerald-500">
+                    <h3 class="text-2xl font-bold text-emerald-400 mb-1">Online</h3>
+                    <p class="text-xs text-slate-300 font-medium">Sistem Operasional</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: APPS (HUB INTEGRASI) -->
+        <section id="section-apps" class="hidden py-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-4 border-b border-slate-800 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                        <i data-lucide="layout-grid" class="w-6 h-6 text-cyan-400"></i>
+                        Ekosistem Aplikasi
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Pilih aplikasi yang ingin dibuka di tab baru.</p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Admin Add App Button -->
+                    <button id="addAppBtnNav" onclick="openAddAppModal()" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-white transition flex items-center space-x-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Tambah Aplikasi</span>
+                    </button>
+
+                    <!-- Filter Tabs -->
+                    <div class="flex items-center space-x-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800 overflow-x-auto">
+                        <button onclick="filterApps('all')" class="app-filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-white">Semua</button>
+                        <button onclick="filterApps('Sistem Utama')" class="app-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Utama</button>
+                        <button onclick="filterApps('Manajemen')" class="app-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Manajemen</button>
+                        <button onclick="filterApps('Layanan')" class="app-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Layanan</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Apps Grid -->
+            <div id="appsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- App Cards standard JS rendering -->
+            </div>
+        </section>
+
+        <!-- SECTION: FEATURES / KEUNGGULAN -->
+        <section id="section-features" class="hidden py-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="text-3xl font-extrabold text-white mb-3">Mengapa Menggunakan <span class="text-gradient">ONAXIS</span>?</h2>
+                <p class="text-slate-400 text-sm">Arsitektur terintegrasi dirancang khusus untuk mempermudah operasional dan manajemen berbagai aplikasi digital.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-4">
+                        <i data-lucide="box" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Satu Pintu Akses (Single Portal)</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Tidak perlu menyimpan puluhan bookmark. Semua aplikasi kantor, manajemen, dan operasional terkumpul dalam satu halaman.</p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-indigo-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Pengamanan Hak Akses</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Dilengkapi sistem otentikasi login role-based untuk memastikan setiap user hanya mengakses fitur dan aplikasi yang sesuai.</p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-blue-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-4">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Backend Cloud Google Apps Script</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Didukung database Google Sheets dan backend Google Apps Script yang tangguh, hemat biaya, dan mudah dikelola tanpa server fisik.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: GUIDE / PANDUAN -->
+        <section id="section-guide" class="hidden py-8">
+            <div class="max-w-4xl mx-auto glass-card p-8 rounded-2xl border border-slate-800">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <i data-lucide="book-open" class="w-6 h-6 text-cyan-400"></i>
+                    Panduan Penggunaan ONAXIS Hub
+                </h2>
+                <div class="space-y-6 text-sm text-slate-300">
+                    <div class="flex items-start space-x-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+                        <div class="w-8 h-8 rounded-lg bg-cyan-500 text-white font-bold flex items-center justify-center shrink-0">1</div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">Memilih & Membuka Aplikasi</h4>
+                            <p class="text-xs text-slate-400">Buka menu <b>Ekosistem Aplikasi</b>, pilih aplikasi yang diinginkan, lalu klik tombol <b>Buka Aplikasi</b>. Aplikasi akan otomatis terbuka di tab baru browser Anda.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500 text-white font-bold flex items-center justify-center shrink-0">2</div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">Login & Hak Akses</h4>
+                            <p class="text-xs text-slate-400">Untuk mengakses aplikasi terbatas (Restricted) atau fitur Admin (Tambah/Hapus Aplikasi), klik tombol <b>Masuk Portal</b> di pojok kanan atas.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500 text-white font-bold flex items-center justify-center shrink-0">3</div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1">Kustomisasi Background & Kelola Aplikasi</h4>
+                            <p class="text-xs text-slate-400">Anda dapat merubah tampilan background Beranda dengan menekan tombol <b>Ubah Background Beranda</b>. Admin juga dapat menambah/menghapus daftar aplikasi secara instan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/80 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p>&copy; 2026 ONAXIS. All Rights Reserved.</p>
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center space-x-1 text-emerald-400 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>System Online</span>
+                </span>
+                <span>•</span>
+                <span>Powered by GAS</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: KUSTOMISASI BACKGROUND -->
+    <div id="bgModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+        <div class="glass-card p-6 rounded-2xl w-full max-w-lg border border-slate-700 relative shadow-2xl">
+            <button onclick="toggleBgModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-3 mb-5">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                    <i data-lucide="palette" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Ubah Background Beranda</h3>
+                    <p class="text-xs text-slate-400">Pilih tema preset atau gunakan URL gambar background pilihan Anda.</p>
+                </div>
+            </div>
+
+            <!-- Preset Colors / Gradients -->
+            <div class="mb-5">
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Tema Dark Preset</label>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="applyBgPreset('default')" class="h-12 rounded-xl bg-[#0B0F17] border border-slate-700 hover:border-cyan-400 text-[10px] font-semibold text-slate-300 flex items-center justify-center">Default Dark</button>
+                    <button onclick="applyBgPreset('cyber')" class="h-12 rounded-xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 border border-slate-700 hover:border-cyan-400 text-[10px] font-semibold text-slate-300 flex items-center justify-center">Cyber Night</button>
+                    <button onclick="applyBgPreset('deepblue')" class="h-12 rounded-xl bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 border border-slate-700 hover:border-cyan-400 text-[10px] font-semibold text-slate-300 flex items-center justify-center">Deep Ocean</button>
+                    <button onclick="applyBgPreset('emerald')" class="h-12 rounded-xl bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 border border-slate-700 hover:border-cyan-400 text-[10px] font-semibold text-slate-300 flex items-center justify-center">Emerald Tech</button>
+                </div>
+            </div>
+
+            <!-- Custom URL Image Input -->
+            <div class="mb-5">
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Gunakan URL Gambar Sendiri</label>
+                <div class="flex space-x-2">
+                    <input type="url" id="customBgUrlInput" placeholder="https://images.unsplash.com/photo-..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-cyan-500 transition">
+                    <button onclick="applyCustomBgUrl()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-white text-xs font-bold transition">Terapkan</button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1">Gunakan link langsung gambar (JPG/PNG/WebP) beresolusi tinggi.</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex justify-end">
+                <button onclick="resetBgDefault()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                    Reset ke Default
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+        <div class="glass-card p-8 rounded-2xl w-full max-w-md border border-slate-700 relative shadow-2xl">
+            <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">Login Admin</h3>
+                <p class="text-xs text-slate-400 mt-1">Gunakan akun admin untuk membuka seluruh akses aplikasi</p>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
+                    <input type="text" id="loginUsername" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition" placeholder="Masukkan username">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition" placeholder="••••••••">
+                </div>
+                
+                <div id="loginError" class="hidden text-xs text-red-400 bg-red-500/10 p-2.5 rounded-lg border border-red-500/20"></div>
+
+                <button type="submit" id="submitLoginBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 transition">
+                    Masuk Sekarang
+                </button>
+            </form>
+
+           
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH APLIKASI BARU (ADMIN) -->
+    <div id="addAppModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden">
+        <div class="glass-card p-8 rounded-2xl w-full max-w-lg border border-slate-700 relative shadow-2xl">
+            <button onclick="closeAddAppModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Tambah Aplikasi Baru</h3>
+                    <p class="text-xs text-slate-400">Daftarkan URL aplikasi baru ke portal ONAXIS</p>
+                </div>
+            </div>
+
+            <form id="addAppForm" onsubmit="handleAddAppSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Aplikasi</label>
+                    <input type="text" id="appNameInput" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition" placeholder="Contoh: Portal E-Office">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Kategori</label>
+                        <select id="appCategoryInput" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition">
+                            <option value="Sistem Utama">Sistem Utama</option>
+                            <option value="Manajemen">Manajemen</option>
+                            <option value="Layanan">Layanan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Ikon Lucide</label>
+                        <select id="appIconInput" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition">
+                            <option value="grid">Grid / Umum</option>
+                            <option value="qr-code">QR Code</option>
+                            <option value="file-text">Dokumen</option>
+                            <option value="bar-chart-3">Analytics</option>
+                            <option value="headphones">Helpdesk</option>
+                            <option value="boxes">Inventaris</option>
+                            <option value="wallet">Keuangan</option>
+                            <option value="users">Pengguna</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">URL Aplikasi</label>
+                    <input type="url" id="appUrlInput" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition" placeholder="https://example.com">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Deskripsi Singkat</label>
+                    <textarea id="appDescInput" rows="2" required class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-500 transition" placeholder="Jelaskan fungsi utama aplikasi ini..."></textarea>
+                </div>
+
+                <div class="flex items-center space-x-2 pt-2">
+                    <input type="checkbox" id="appRestrictedInput" class="w-4 h-4 text-cyan-500 rounded bg-slate-900 border-slate-700 focus:ring-cyan-500">
+                    <label for="appRestrictedInput" class="text-xs text-slate-300">Batasi Akses (Hanya Pengguna Login)</label>
+                </div>
+
+                <div id="addAppError" class="hidden text-xs text-red-400 bg-red-500/10 p-2.5 rounded-lg border border-red-500/20"></div>
+
+                <button type="submit" id="submitAddAppBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+                    Simpan Aplikasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT APPLICATION -->
+    <script>
+        // CONFIGURATION SWITCH
+        const IS_PREVIEW = false; // Set false saat dipasang di Blogger
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxKnPEJOg0VtDdvi5olnHuWHTZ-OvsZc3PiO_SGY8LsIT7AVypy8HUVPt3rEMEhE-q-Fw/exec";
+
+        // DUMMY DATABASE APLIKASI UNTUK MODE PREVIEW
+        let DUMMY_APPS = [
+            {
+                id: 'app-1',
+                name: 'ONAXIS Presensi Digital',
+                category: 'Sistem Utama',
+                description: 'Sistem absensi berbasis lokasi dan QR-code untuk karyawan & peserta.',
+                url: 'https://example.com',
+                icon: 'qr-code',
+                restricted: false
+            },
+            {
+                id: 'app-2',
+                name: 'Portal E-Office & Suratan',
+                category: 'Manajemen',
+                description: 'Pengelolaan surat masuk, keluar, dan disposisi dokumen kantor digital.',
+                url: 'https://example.com',
+                icon: 'file-text',
+                restricted: false
+            },
+            {
+                id: 'app-3',
+                name: 'Dashboard Analytics & KPI',
+                category: 'Sistem Utama',
+                description: 'Monitoring kinerja, grafik data laporan, dan statistik real-time.',
+                url: 'https://example.com',
+                icon: 'bar-chart-3',
+                restricted: true
+            },
+            {
+                id: 'app-4',
+                name: 'Layanan Pengaduan & Helpdesk',
+                category: 'Layanan',
+                description: 'Pusat tiket bantuan teknis dan masukan pengguna terpadu.',
+                url: 'https://example.com',
+                icon: 'headphones',
+                restricted: false
+            },
+            {
+                id: 'app-5',
+                name: 'Aplikasi Inventaris & Aset',
+                category: 'Manajemen',
+                description: 'Pencatatan dan pemantauan barang, peralatan, serta inventaris perusahaan.',
+                url: 'https://example.com',
+                icon: 'boxes',
+                restricted: true
+            },
+            {
+                id: 'app-6',
+                name: 'Sistem Keuangan & Operasional',
+                category: 'Layanan',
+                description: 'Pencatatan kas harian, anggaran operasional, dan rekapitulasi biaya.',
+                url: 'https://example.com',
+                icon: 'wallet',
+                restricted: true
+            }
+        ];
+
+        // STATE APP
+        let currentUser = null;
+        let appsList = DUMMY_APPS;
+
+        // INIT ON LOAD
+        window.onload = function() {
+            lucide.createIcons();
+            loadSavedBg();
+            fetchApps();
+        };
+
+        // NAV SWITCH TAB
+        function switchTab(tabId) {
+            const sections = ['hero', 'apps', 'features', 'guide'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`section-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update Nav Highlight
+            const navs = ['hero', 'apps', 'features', 'guide'];
+            navs.forEach(n => {
+                const btn = document.getElementById(`nav-${n}`);
+                if(btn) {
+                    if(n === tabId) {
+                        btn.className = "px-4 py-2 rounded-full text-sm font-semibold transition text-cyan-400 bg-white/5";
+                    } else {
+                        btn.className = "px-4 py-2 rounded-full text-sm font-semibold transition text-slate-300 hover:text-white hover:bg-white/5";
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // FETCH APPS FROM GAS OR DUMMY
+        function fetchApps() {
+            if (IS_PREVIEW) {
+                appsList = DUMMY_APPS;
+                renderApps(appsList);
+            } else {
+                fetch(`${GAS_URL}?action=getApps`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            appsList = data.data;
+                            renderApps(appsList);
+                        } else {
+                            renderApps(DUMMY_APPS);
+                        }
+                    })
+                    .catch(() => renderApps(DUMMY_APPS));
+            }
+        }
+
+        // RENDER APPS GRID
+        function renderApps(apps) {
+            const container = document.getElementById('appsContainer');
+            if(!container) return;
+            container.innerHTML = '';
+            document.getElementById('statAppsCount').innerText = apps.length + '+';
+
+            const isAdmin = currentUser && currentUser.role === 'Admin';
+
+            // Show/Hide Add App Button
+            const addBtn = document.getElementById('addAppBtnNav');
+            if (isAdmin) {
+                addBtn.classList.remove('hidden');
+            } else {
+                addBtn.classList.add('hidden');
+            }
+
+            apps.forEach(app => {
+                const isLocked = app.restricted && !currentUser;
+                const card = document.createElement('div');
+                card.className = "glass-card p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 transition duration-300 flex flex-col justify-between group relative";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-cyan-500/20 to-indigo-500/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center group-hover:scale-105 transition">
+                                <i data-lucide="${app.icon || 'grid'}" class="w-6 h-6"></i>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[11px] px-2.5 py-1 rounded-full font-semibold ${app.restricted ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}">
+                                    ${app.restricted ? 'Khusus Login' : 'Publik'}
+                                </span>
+                                ${isAdmin ? `
+                                    <button onclick="confirmDeleteApp('${app.id}', '${app.name}')" class="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition" title="Hapus Aplikasi">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition">${app.name}</h3>
+                        <p class="text-slate-400 text-xs mb-4 leading-relaxed">${app.description}</p>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-500 font-medium">${app.category}</span>
+                        <button onclick="launchAppDirect('${app.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${isLocked ? 'bg-slate-800 text-slate-500' : 'bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500 hover:text-white'} transition flex items-center space-x-1.5">
+                            <i data-lucide="${isLocked ? 'lock' : 'external-link'}" class="w-3.5 h-3.5"></i>
+                            <span>${isLocked ? 'Terkunci' : 'Buka Aplikasi'}</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // FILTER APPS
+        function filterApps(category) {
+            document.querySelectorAll('.app-filter-btn').forEach(btn => {
+                btn.className = "app-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+            });
+            event.target.className = "app-filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-white";
+
+            if (category === 'all') {
+                renderApps(appsList);
+            } else {
+                const filtered = appsList.filter(a => a.category === category);
+                renderApps(filtered);
+            }
+        }
+
+        // LAUNCH APP DIRECTLY IN NEW TAB
+        function launchAppDirect(appId) {
+            const app = appsList.find(a => a.id === appId);
+            if (!app) return;
+
+            if (app.restricted && !currentUser) {
+                openLoginModal();
+                document.getElementById('loginError').innerText = 'Silakan login terlebih dahulu untuk mengakses aplikasi ini.';
+                document.getElementById('loginError').classList.remove('hidden');
+                return;
+            }
+
+            // Buka langsung ke tab baru
+            window.open(app.url, '_blank');
+        }
+
+        // KUSTOMISASI BACKGROUND
+        function toggleBgModal() {
+            const modal = document.getElementById('bgModal');
+            if(modal) modal.classList.toggle('hidden');
+        }
+
+        function applyBgPreset(preset) {
+            const body = document.getElementById('mainBody');
+            const ambient = document.getElementById('ambientGlows');
+            body.style.backgroundImage = 'none';
+
+            if (preset === 'cyber') {
+                body.className = "min-h-screen flex flex-col justify-between relative selection:bg-cyan-500 selection:text-white bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900";
+                if(ambient) ambient.style.display = 'block';
+            } else if (preset === 'deepblue') {
+                body.className = "min-h-screen flex flex-col justify-between relative selection:bg-cyan-500 selection:text-white bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900";
+                if(ambient) ambient.style.display = 'block';
+            } else if (preset === 'emerald') {
+                body.className = "min-h-screen flex flex-col justify-between relative selection:bg-cyan-500 selection:text-white bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900";
+                if(ambient) ambient.style.display = 'none';
+            } else {
+                resetBgDefault();
+                return;
+            }
+
+            localStorage.setItem('onaxis_bg_type', 'preset');
+            localStorage.setItem('onaxis_bg_val', preset);
+            toggleBgModal();
+        }
+
+        function applyCustomBgUrl() {
+            const url = document.getElementById('customBgUrlInput').value.trim();
+            if (!url) return;
+
+            const body = document.getElementById('mainBody');
+            const ambient = document.getElementById('ambientGlows');
+            
+            body.style.backgroundImage = `linear-gradient(rgba(11, 15, 23, 0.75), rgba(11, 15, 23, 0.85)), url('${url}')`;
+            if(ambient) ambient.style.display = 'none';
+
+            localStorage.setItem('onaxis_bg_type', 'url');
+            localStorage.setItem('onaxis_bg_val', url);
+            toggleBgModal();
+        }
+
+        function resetBgDefault() {
+            const body = document.getElementById('mainBody');
+            const ambient = document.getElementById('ambientGlows');
+            body.style.backgroundImage = 'none';
+            body.className = "min-h-screen flex flex-col justify-between relative selection:bg-cyan-500 selection:text-white";
+            body.style.backgroundColor = '#0B0F17';
+            if(ambient) ambient.style.display = 'block';
+
+            localStorage.removeItem('onaxis_bg_type');
+            localStorage.removeItem('onaxis_bg_val');
+            toggleBgModal();
+        }
+
+        function loadSavedBg() {
+            const bgType = localStorage.getItem('onaxis_bg_type');
+            const bgVal = localStorage.getItem('onaxis_bg_val');
+
+            if (bgType === 'preset' && bgVal) {
+                applyBgPreset(bgVal);
+            } else if (bgType === 'url' && bgVal) {
+                document.getElementById('customBgUrlInput').value = bgVal;
+                applyCustomBgUrl();
+            }
+        }
+
+        // MODAL LOGIN
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        // LOGIN SUBMIT
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const userVal = document.getElementById('loginUsername').value;
+            const passVal = document.getElementById('loginPassword').value;
+            const errDiv = document.getElementById('loginError');
+
+            if (IS_PREVIEW) {
+                if ((userVal === 'admin' || userVal === 'peserta') && passVal === 'edudigital') {
+                    currentUser = {
+                        username: userVal,
+                        role: userVal === 'admin' ? 'Admin' : 'Peserta',
+                        name: userVal === 'admin' ? 'Administrator' : 'Peserta Test'
+                    };
+                    onLoginSuccess();
+                } else {
+                    errDiv.innerText = 'Username atau Password salah! (Gunakan: admin/edudigital)';
+                    errDiv.classList.remove('hidden');
+                }
+            } else {
+                const submitBtn = document.getElementById('submitLoginBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerText = 'Memverifikasi...';
+
+                fetch(`${GAS_URL}?action=login&username=${encodeURIComponent(userVal)}&password=${encodeURIComponent(passVal)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = 'Masuk Sekarang';
+                        if (data.status === 'success') {
+                            currentUser = data.user;
+                            onLoginSuccess();
+                        } else {
+                            errDiv.innerText = data.message || 'Login gagal';
+                            errDiv.classList.remove('hidden');
+                        }
+                    })
+                    .catch(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = 'Masuk Sekarang';
+                        errDiv.innerText = 'Terjadi kesalahan jaringan!';
+                        errDiv.classList.remove('hidden');
+                    });
+            }
+        }
+
+        function onLoginSuccess() {
+            closeLoginModal();
+            document.getElementById('loginBtnNav').classList.add('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('userNameDisplay').innerText = currentUser.name;
+            document.getElementById('userRoleDisplay').innerText = currentUser.role;
+            document.getElementById('userBadge').innerText = currentUser.name.charAt(0).toUpperCase();
+            renderApps(appsList);
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('loginBtnNav').classList.remove('hidden');
+            document.getElementById('userInfo').classList.add('hidden');
+            renderApps(appsList);
+            switchTab('hero');
+        }
+
+        // MODAL TAMBAH APLIKASI
+        function openAddAppModal() {
+            document.getElementById('addAppModal').classList.remove('hidden');
+            document.getElementById('addAppError').classList.add('hidden');
+        }
+
+        function closeAddAppModal() {
+            document.getElementById('addAppModal').classList.add('hidden');
+            document.getElementById('addAppForm').reset();
+        }
+
+        function handleAddAppSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('appNameInput').value;
+            const category = document.getElementById('appCategoryInput').value;
+            const icon = document.getElementById('appIconInput').value;
+            const url = document.getElementById('appUrlInput').value;
+            const description = document.getElementById('appDescInput').value;
+            const restricted = document.getElementById('appRestrictedInput').checked;
+            const errDiv = document.getElementById('addAppError');
+
+            const newApp = {
+                id: 'app-' + Date.now(),
+                name,
+                category,
+                icon,
+                url,
+                description,
+                restricted
+            };
+
+            if (IS_PREVIEW) {
+                DUMMY_APPS.push(newApp);
+                appsList = DUMMY_APPS;
+                renderApps(appsList);
+                closeAddAppModal();
+            } else {
+                const submitBtn = document.getElementById('submitAddAppBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerText = 'Menyimpan...';
+
+                fetch(`${GAS_URL}?action=addApp&name=${encodeURIComponent(name)}&category=${encodeURIComponent(category)}&icon=${encodeURIComponent(icon)}&url=${encodeURIComponent(url)}&description=${encodeURIComponent(description)}&restricted=${restricted}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = 'Simpan Aplikasi';
+                        if (data.status === 'success') {
+                            closeAddAppModal();
+                            fetchApps();
+                        } else {
+                            errDiv.innerText = data.message || 'Gagal menyimpan aplikasi';
+                            errDiv.classList.remove('hidden');
+                        }
+                    })
+                    .catch(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = 'Simpan Aplikasi';
+                        errDiv.innerText = 'Terjadi kesalahan sistem!';
+                        errDiv.classList.remove('hidden');
+                    });
+            }
+        }
+
+        // CONFIRM DELETE APP
+        function confirmDeleteApp(appId, appName) {
+            if (!confirm(`Apakah Anda yakin ingin menghapus aplikasi "${appName}"?`)) return;
+
+            if (IS_PREVIEW) {
+                DUMMY_APPS = DUMMY_APPS.filter(a => a.id !== appId);
+                appsList = DUMMY_APPS;
+                renderApps(appsList);
+            } else {
+                fetch(`${GAS_URL}?action=deleteApp&appId=${encodeURIComponent(appId)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            fetchApps();
+                        } else {
+                            alert(data.message || 'Gagal menghapus aplikasi.');
+                        }
+                    })
+                    .catch(() => alert('Terjadi kesalahan jaringan!'));
+            }
+        }
+    </script>
+</body>
+</html>
